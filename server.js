@@ -32,7 +32,16 @@ if (MONGO_URI) {
   dbStatus = 'لم يتم ضبط رابط قاعدة البيانات (MONGO_URI) بعد';
 }
 
-// عرض ملفات الواجهة (HTML, CSS, JS)
+// السماح بطلبات من نطاق تاني (GitHub Pages) عشان الواجهة والسيرفر بقوا في مكانين مختلفين
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, x-admin-secret');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE, OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(200);
+  next();
+});
+
+// عرض ملفات الواجهة (HTML, CSS, JS) - لسه موجودة هنا كنسخة احتياطية
 app.use(express.static(path.join(__dirname, 'public')));
 
 // التسجيل والدخول (مفتوحة)

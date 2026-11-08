@@ -1,3 +1,28 @@
+// رابط السيرفر الحقيقي - دايمًا بونتو، حتى لو الصفحة شغالة من GitHub Pages
+const API_BASE = 'https://attendance-day.bonto.run';
+
+// ===== شاشة "جاري التحميل" وقت ما السيرفر يكون نايم =====
+function showWakingScreen() {
+  let el = document.getElementById('wakingOverlay');
+  if (el) { el.style.display = 'flex'; return; }
+  el = document.createElement('div');
+  el.id = 'wakingOverlay';
+  el.style.cssText = 'position:fixed;inset:0;background:#0b1120;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;gap:14px;';
+  el.innerHTML = `
+    <div style="width:40px;height:40px;border:4px solid #1f2937;border-top-color:#38bdf8;border-radius:50%;animation:spin 1s linear infinite;"></div>
+    <p style="color:#f8fafc;font-weight:700;font-size:0.95rem;">جاري تحميل النظام...</p>
+    <p style="color:#9ca3af;font-size:0.8rem;">ممكن ياخد نص دقيقة في أول مرة، استنى شوية 🙏</p>
+  `;
+  const style = document.createElement('style');
+  style.textContent = '@keyframes spin { to { transform: rotate(360deg); } }';
+  document.head.appendChild(style);
+  document.body.appendChild(el);
+}
+function hideWakingScreen() {
+  const el = document.getElementById('wakingOverlay');
+  if (el) el.style.display = 'none';
+}
+
 function getOrCreateDeviceId() {
   let id = localStorage.getItem('device_id');
   if (!id) {
@@ -121,6 +146,11 @@ async function showPaywall(message) {
   const { data } = await apiCall('/api/config/payment-link');
   const btn = document.getElementById('paymentLinkBtn');
   const noLinkMsg = document.getElementById('noPaymentLinkMsg');
+
+  if (data.price) {
+    btn.textContent = `💳 ادفع ${data.price} جنيه الآن`;
+  }
+
   if (data.link) {
     btn.href = data.link;
     btn.style.display = 'block';
